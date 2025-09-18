@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Scientific Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator-container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .calculator-header {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #fdbb2d;
+        }
+
+        .calculator-header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .calculator-header p {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .calculator-body {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .calculator-display {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            min-height: 200px;
+        }
+
+        .previous-operation {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            min-height: 28px;
+            margin-bottom: 10px;
+            text-align: right;
+            width: 100%;
+        }
+
+        .current-operation {
+            font-size: 2.2rem;
+            min-height: 50px;
+            text-align: right;
+            width: 100%;
+            word-break: break-all;
+        }
+
+        .calculator-keypads {
+            flex: 2;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .basic-keypad, .scientific-keypad, .matrix-keypad {
+            padding: 15px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .keypad-title {
+            color: white;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 1.1rem;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .matrix-controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            border: none;
+            outline: none;
+            padding: 16px 10px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .number {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .operator {
+            background: rgba(255, 153, 0, 0.3);
+        }
+
+        .scientific {
+            background: rgba(0, 128, 255, 0.3);
+        }
+
+        .matrix {
+            background: rgba(156, 39, 176, 0.3);
+        }
+
+        .equals {
+            background: rgba(0, 200, 83, 0.4);
+            grid-column: span 2;
+        }
+
+        .clear {
+            background: rgba(244, 67, 54, 0.4);
+        }
+
+        .memory {
+            background: rgba(255, 193, 7, 0.3);
+        }
+
+        .function:hover, .memory:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .calculator-footer {
+            padding: 15px;
+            text-align: center;
+            color: white;
+            background: rgba(0, 0, 0, 0.6);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-body {
+                flex-direction: column;
+            }
+            
+            .basic-keypad, .scientific-keypad, .matrix-keypad {
+                min-width: 100%;
+            }
+            
+            button {
+                padding: 14px 8px;
+                font-size: 1rem;
+            }
+        }
+
+        .matrix-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            color: white;
+            padding: 8px;
+            width: 100%;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator-header">
+            <h1><i class="fas fa-calculator"></i> Advanced Scientific Calculator</h1>
+            <p>With Matrix Operations & Scientific Functions</p>
+        </div>
+        
+        <div class="calculator-body">
+            <div class="calculator-display">
+                <div class="previous-operation"></div>
+                <div class="current-operation">0</div>
+            </div>
+            
+            <div class="calculator-keypads">
+                <div class="basic-keypad">
+                    <div class="keypad-title">Basic Operations</div>
+                    <div class="keypad">
+                        <button class="clear" onclick="clearAll()">C</button>
+                        <button class="memory" onclick="backspace()"><i class="fas fa-backspace"></i></button>
+                        <button class="memory" onclick="percentage()">%</button>
+                        <button class="operator" onclick="appendOperation('/')">/</button>
+                        
+                        <button class="number" onclick="appendValue('7')">7</button>
+                        <button class="number" onclick="appendValue('8')">8</button>
+                        <button class="number" onclick="appendValue('9')">9</button>
+                        <button class="operator" onclick="appendOperation('*')">×</button>
+                        
+                        <button class="number" onclick="appendValue('4')">4</button>
+                        <button class="number" onclick="appendValue('5')">5</button>
+                        <button class="number" onclick="appendValue('6')">6</button>
+                        <button class="operator" onclick="appendOperation('-')">-</button>
+                        
+                        <button class="number" onclick="appendValue('1')">1</button>
+                        <button class="number" onclick="appendValue('2')">2</button>
+                        <button class="number" onclick="appendValue('3')">3</button>
+                        <button class="operator" onclick="appendOperation('+')">+</button>
+                        
+                        <button class="number" onclick="toggleSign()">±</button>
+                        <button class="number" onclick="appendValue('0')">0</button>
+                        <button class="number" onclick="appendValue('.')">.</button>
+                        <button class="equals" onclick="calculate()">=</button>
+                    </div>
+                </div>
+                
+                <div class="scientific-keypad">
+                    <div class="keypad-title">Scientific Functions</div>
+                    <div class="keypad">
+                        <button class="scientific" onclick="scientificFunction('sin')">sin</button>
+                        <button class="scientific" onclick="scientificFunction('cos')">cos</button>
+                        <button class="scientific" onclick="scientificFunction('tan')">tan</button>
+                        <button class="scientific" onclick="scientificFunction('sqrt')">√</button>
+                        
+                        <button class="scientific" onclick="scientificFunction('asin')">sin⁻¹</button>
+                        <button class="scientific" onclick="scientificFunction('acos')">cos⁻¹</button>
+                        <button class="scientific" onclick="scientificFunction('atan')">tan⁻¹</button>
+                        <button class="scientific" onclick="scientificFunction('pow')">x^y</button>
+                        
+                        <button class="scientific" onclick="scientificFunction('log')">log</button>
+                        <button class="scientific" onclick="scientificFunction('ln')">ln</button>
+                        <button class="scientific" onclick="scientificFunction('pi')">π</button>
+                        <button class="scientific" onclick="scientificFunction('e')">e</button>
+                        
+                        <button class="scientific" onclick="appendValue('(')">(</button>
+                        <button class="scientific" onclick="appendValue(')')">)</button>
+                        <button class="scientific" onclick="scientificFunction('fact')">x!</button>
+                        <button class="scientific" onclick="scientificFunction('exp')">EXP</button>
+                    </div>
+                </div>
+                
+                <div class="matrix-keypad">
+                    <div class="keypad-title">Matrix Operations</div>
+                    <div class="keypad">
+                        <button class="matrix" onclick="matrixOperation('add')">A+B</button>
+                        <button class="matrix" onclick="matrixOperation('subtract')">A-B</button>
+                        <button class="matrix" onclick="matrixOperation('multiply')">A×B</button>
+                        <button class="matrix" onclick="matrixOperation('transpose')">Aᵀ</button>
+                        
+                        <button class="matrix" onclick="matrixOperation('determinant')">det(A)</button>
+                        <button class="matrix" onclick="matrixOperation('inverse')">A⁻¹</button>
+                        <button class="matrix" onclick="matrixOperation('identity')">I</button>
+                        <button class="matrix" onclick="matrixOperation('scalar')">k×A</button>
+                    </div>
+                    
+                    <div class="keypad-title" style="margin-top: 15px;">Matrix Input</div>
+                    <div style="color: white; margin-bottom: 10px;">
+                        <div style="margin-bottom: 8px;">
+                            <label>Matrix A: <input type="text" class="matrix-input" id="matrixA" placeholder="e.g., [[1,2],[3,4]]"></label>
+                        </div>
+                        <div>
+                            <label>Matrix B: <input type="text" class="matrix-input" id="matrixB" placeholder="e.g., [[5,6],[7,8]]"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="calculator-footer">
+            <p>Advanced Scientific Calculator with Matrix Operations | Use parentheses for complex expressions</p>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '0';
+        let previousInput = '';
+        let operation = null;
+        let resetScreen = false;
+        
+        const currentOperandElement = document.querySelector('.current-operation');
+        const previousOperandElement = document.querySelector('.previous-operation');
+        
+        function updateDisplay() {
+            currentOperandElement.textContent = currentInput;
+            if (operation != null) {
+                previousOperandElement.textContent = `${previousInput} ${operation}`;
+            } else {
+                previousOperandElement.textContent = previousInput;
+            }
+        }
+        
+        function appendValue(number) {
+            if (currentInput === '0' || resetScreen) {
+                currentInput = number;
+                resetScreen = false;
+            } else {
+                currentInput += number;
+            }
+            updateDisplay();
+        }
+        
+        function appendOperation(op) {
+            if (operation !== null) calculate();
+            previousInput = currentInput;
+            operation = op;
+            resetScreen = true;
+            updateDisplay();
+        }
+        
+        function calculate() {
+            let computation;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+            
+            if (isNaN(prev) || isNaN(current)) return;
+            
+            switch (operation) {
+                case '+':
+                    computation = prev + current;
+                    break;
+                case '-':
+                    computation = prev - current;
+                    break;
+                case '*':
+                    computation = prev * current;
+                    break;
+                case '/':
+                    if (current === 0) {
+                        computation = "Error";
+                    } else {
+                        computation = prev / current;
+                    }
+                    break;
+                default:
+                    return;
+            }
+            
+            currentInput = computation.toString();
+            operation = null;
+            previousInput = '';
+            resetScreen = true;
+            updateDisplay();
+        }
+        
+        function clearAll() {
+            currentInput = '0';
+            previousInput = '';
+            operation = null;
+            resetScreen = false;
+            updateDisplay();
+        }
+        
+        function backspace() {
+            if (currentInput.length === 1) {
+                currentInput = '0';
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+        
+        function toggleSign() {
+            currentInput = (parseFloat(currentInput) * -1).toString();
+            updateDisplay();
+        }
+        
+        function percentage() {
+            currentInput = (parseFloat(currentInput) / 100).toString();
+            updateDisplay();
+        }
+        
+        function scientificFunction(func) {
+            const current = parseFloat(currentInput);
+            
+            if (isNaN(current)) return;
+            
+            switch (func) {
+                case 'sin':
+                    currentInput = Math.sin(current * Math.PI / 180).toString();
+                    break;
+                case 'cos':
+                    currentInput = Math.cos(current * Math.PI / 180).toString();
+                    break;
+                case 'tan':
+                    currentInput = Math.tan(current * Math.PI / 180).toString();
+                    break;
+                case 'asin':
+                    currentInput = (Math.asin(current) * 180 / Math.PI).toString();
+                    break;
+                case 'acos':
+                    currentInput = (Math.acos(current) * 180 / Math.PI).toString();
+                    break;
+                case 'atan':
+                    currentInput = (Math.atan(current) * 180 / Math.PI).toString();
+                    break;
+                case 'log':
+                    currentInput = Math.log10(current).toString();
+                    break;
+                case 'ln':
+                    currentInput = Math.log(current).toString();
+                    break;
+                case 'sqrt':
+                    currentInput = Math.sqrt(current).toString();
+                    break;
+                case 'pow':
+                    previousInput = currentInput;
+                    operation = '^';
+                    resetScreen = true;
+                    break;
+                case 'pi':
+                    currentInput = Math.PI.toString();
+                    break;
+                case 'e':
+                    currentInput = Math.E.toString();
+                    break;
+                case 'fact':
+                    let result = 1;
+                    for (let i = 2; i <= current; i++) {
+                        result *= i;
+                    }
+                    currentInput = result.toString();
+                    break;
+                case 'exp':
+                    currentInput = (Math.exp(current)).toString();
+                    break;
+            }
+            
+            updateDisplay();
+        }
+        
+        function matrixOperation(operation) {
+            let matrixA = [];
+            let matrixB = [];
+            
+            // Parse matrix input
+            try {
+                const matrixAInput = document.getElementById('matrixA').value;
+                const matrixBInput = document.getElementById('matrixB').value;
+                
+                if (matrixAInput) {
+                    matrixA = JSON.parse(matrixAInput);
+                }
+                
+                if (matrixBInput) {
+                    matrixB = JSON.parse(matrixBInput);
+                }
+            } catch (e) {
+                currentInput = "Matrix syntax error";
+                updateDisplay();
+                return;
+            }
+            
+            let result;
+            
+            switch (operation) {
+                case 'add':
+                    if (matrixA.length !== matrixB.length || matrixA[0].length !== matrixB[0].length) {
+                        currentInput = "Matrix size mismatch";
+                        break;
+                    }
+                    result = addMatrices(matrixA, matrixB);
+                    break;
+                case 'subtract':
+                    if (matrixA.length !== matrixB.length || matrixA[0].length !== matrixB[0].length) {
+                        currentInput = "Matrix size mismatch";
+                        break;
+                    }
+                    result = subtractMatrices(matrixA, matrixB);
+                    break;
+                case 'multiply':
+                    if (matrixA[0].length !== matrixB.length) {
+                        currentInput = "Matrix multiplication error";
+                        break;
+                    }
+                    result = multiplyMatrices(matrixA, matrixB);
+                    break;
+                case 'transpose':
+                    result = transposeMatrix(matrixA);
+                    break;
+                case 'determinant':
+                    if (matrixA.length !== matrixA[0].length) {
+                        currentInput = "Matrix must be square";
+                        break;
+                    }
+                    result = calculateDeterminant(matrixA);
+                    break;
+                case 'inverse':
+                    if (matrixA.length !== matrixA[0].length) {
+                        currentInput = "Matrix must be square";
+                        break;
+                    }
+                    result = invertMatrix(matrixA);
+                    break;
+                case 'identity':
+                    const size = parseInt(currentInput) || 2;
+                    result = createIdentityMatrix(size);
+                    break;
+                case 'scalar':
+                    const scalar = parseFloat(currentInput) || 1;
+                    result = scalarMultiplyMatrix(matrixA, scalar);
+                    break;
+                default:
+                    currentInput = "Unknown operation";
+            }
+            
+            if (typeof result === 'number') {
+                currentInput = result.toString();
+            } else if (Array.isArray(result)) {
+                currentInput = JSON.stringify(result);
+            }
+            
+            updateDisplay();
+        }
+        
+        function addMatrices(a, b) {
+            const result = [];
+            for (let i = 0; i < a.length; i++) {
+                result[i] = [];
+                for (let j = 0; j < a[0].length; j++) {
+                    result[i][j] = a[i][j] + b[i][j];
+                }
+            }
+            return result;
+        }
+        
+        function subtractMatrices(a, b) {
+            const result = [];
+            for (let i = 0; i < a.length; i++) {
+                result[i] = [];
+                for (let j = 0; j < a[0].length; j++) {
+                    result[i][j] = a[i][j] - b[i][j];
+                }
+            }
+            return result;
+        }
+        
+        function multiplyMatrices(a, b) {
+            const result = [];
+            for (let i = 0; i < a.length; i++) {
+                result[i] = [];
+                for (let j = 0; j < b[0].length; j++) {
+                    let sum = 0;
+                    for (let k = 0; k < a[0].length; k++) {
+                        sum += a[i][k] * b[k][j];
+                    }
+                    result[i][j] = sum;
+                }
+            }
+            return result;
+        }
+        
+        function transposeMatrix(matrix) {
+            const result = [];
+            for (let i = 0; i < matrix[0].length; i++) {
+                result[i] = [];
+                for (let j = 0; j < matrix.length; j++) {
+                    result[i][j] = matrix[j][i];
+                }
+            }
+            return result;
+        }
+        
+        function calculateDeterminant(matrix) {
+            if (matrix.length === 1) {
+                return matrix[0][0];
+            }
+            
+            if (matrix.length === 2) {
+                return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+            }
+            
+            let determinant = 0;
+            for (let i = 0; i < matrix[0].length; i++) {
+                let minor = [];
+                for (let j = 1; j < matrix.length; j++) {
+                    minor[j-1] = matrix[j].filter((_, index) => index !== i);
+                }
+                determinant += matrix[0][i] * Math.pow(-1, i) * calculateDeterminant(minor);
+            }
+            
+            return determinant;
+        }
+        
+        function invertMatrix(matrix) {
+            const determinant = calculateDeterminant(matrix);
+            if (determinant === 0) {
+                return "Matrix is not invertible";
+            }
+            
+            if (matrix.length === 2) {
+                return [
+                    [matrix[1][1] / determinant, -matrix[0][1] / determinant],
+                    [-matrix[1][0] / determinant, matrix[0][0] / determinant]
+                ];
+            }
+            
+            // For larger matrices, we would need to implement a more complex algorithm
+            return "Inversion for 3x3+ not implemented";
+        }
+        
+        function createIdentityMatrix(size) {
+            const matrix = [];
+            for (let i = 0; i < size; i++) {
+                matrix[i] = [];
+                for (let j = 0; j < size; j++) {
+                    matrix[i][j] = i === j ? 1 : 0;
+                }
+            }
+            return matrix;
+        }
+        
+        function scalarMultiplyMatrix(matrix, scalar) {
+            const result = [];
+            for (let i = 0; i < matrix.length; i++) {
+                result[i] = [];
+                for (let j = 0; j < matrix[0].length; j++) {
+                    result[i][j] = matrix[i][j] * scalar;
+                }
+            }
+            return result;
+        }
+        
+        // Keyboard support
+        document.addEventListener('keydown', function(event) {
+            if (/[0-9]/.test(event.key)) {
+                appendValue(event.key);
+            } else if (event.key === '.') {
+                appendValue('.');
+            } else if (event.key === '+') {
+                appendOperation('+');
+            } else if (event.key === '-') {
+                appendOperation('-');
+            } else if (event.key === '*') {
+                appendOperation('*');
+            } else if (event.key === '/') {
+                appendOperation('/');
+            } else if (event.key === 'Enter' || event.key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (event.key === 'Backspace') {
+                backspace();
+            } else if (event.key === 'Escape') {
+                clearAll();
+            } else if (event.key === '(') {
+                appendValue('(');
+            } else if (event.key === ')') {
+                appendValue(')');
+            }
+        });
+        
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
